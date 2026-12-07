@@ -51,18 +51,23 @@ const seaMat = new THREE.ShaderMaterial({
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(4000, 2000), seaMat)
 sea.rotation.x = -Math.PI / 2; sea.position.set(0, 0.05, 1060); scene.add(sea)
 
-// placeholder temple: stepped plinth, hall, tiered tower, kalasam (primitive geometry, not the real temple)
 const temple = new THREE.Group()
 const stone = new THREE.MeshStandardMaterial({ color: '#e8dcc0', roughness: .85 })
 const warm = new THREE.MeshStandardMaterial({ color: '#c97a4a', roughness: .8 })
 const gold = new THREE.MeshStandardMaterial({ color: '#e7b650', roughness: .35, metalness: .6 })
 const box = (w, h, d, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.y = y + h / 2; temple.add(o); return o }
-box(46, 1.2, 36, 0, stone); box(40, 1.2, 30, 1.2, stone); box(34, 1.2, 24, 2.4, stone)
-box(26, 8, 18, 3.6, warm)
-for (let i = 0; i < 6; i++) { const w = 16 - i * 2.2; box(w, 2.6, w * .8, 11.6 + i * 2.8, i % 2 ? stone : warm) }
-const k = new THREE.Mesh(new THREE.SphereGeometry(1.5, 16, 12), gold); k.position.y = 11.6 + 6 * 2.8 + 1.6; temple.add(k)
-const sp = new THREE.Mesh(new THREE.ConeGeometry(.5, 3, 12), gold); sp.position.y = k.position.y + 2.3; temple.add(sp)
-for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.7, .8, 8, 12), stone); c.position.set(sx * 11, 8, 10.5 - i * 0.01 + 0); c.position.x = sx * (4 + i * 2.6); c.position.z = 9.6; temple.add(c) }
+// small shrine after the real Naga Kshetram: round orange shrine, gold shrDome, black lingam under a bamboo frame (simplified primitives)
+const cyl = (rt, rb, h, y, m, x = 0, z = 0) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 32), m); o.position.set(x, y + h / 2, z); temple.add(o); return o }
+const black = new THREE.MeshStandardMaterial({ color: '#16130f', roughness: .5 })
+const wood = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: .9 })
+cyl(9, 10, 1, 0, stone); cyl(7.4, 7.8, .8, 1, stone)
+cyl(4.2, 4.4, 5.2, 1.8, warm)
+const shrDome = new THREE.Mesh(new THREE.SphereGeometry(4.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), gold); shrDome.position.y = 7; temple.add(shrDome)
+cyl(.25, .5, 2.2, 11.2, gold)
+const door = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3, .3), black); door.position.set(0, 3.3, 4.35); temple.add(door)
+cyl(1.1, 1.3, 1.6, 0, black, 16, 4); cyl(.8, 1, 1.6, 1.6, black, 16, 4)
+for (const [px, pz] of [[13, 1.5], [19, 1.5], [13, 6.5], [19, 6.5]]) cyl(.12, .12, 7, 0, wood, px, pz)
+const roof = new THREE.Mesh(new THREE.BoxGeometry(7.5, .2, 6), wood); roof.position.set(16, 7.1, 4); temple.add(roof)
 temple.position.set(0, 0, -40); scene.add(temple)
 // palms
 for (let i = 0; i < 40; i++) {
@@ -105,7 +110,7 @@ addEventListener('scroll', onScroll); onScroll()
 function resize() { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', resize); resize()
 const q = new URLSearchParams(location.search); if (q.has('p')) { target = cur = +q.get('p') }
-const plate = document.getElementById('plate'), NP = 92, pbase = import.meta.env.BASE_URL + 'plates/shrine/f'
+const plbg = document.getElementById('plbg'), plate = document.getElementById('plate'), NP = 92, pbase = import.meta.env.BASE_URL + 'plates/shrine/f'
 const frames = Array.from({ length: NP }, (_, i) => { const im = new Image(); im.src = pbase + String(i + 1).padStart(3, '0') + '.webp'; return im })
 let lastF = -1
 const clock = new THREE.Clock()
@@ -122,9 +127,9 @@ function frame() {
    
   const ground = cur > .22; sand.visible = sea.visible = temple.visible = ground
   const pp = THREE.MathUtils.clamp((cur - .6) / .4, 0, 1)
-  plate.style.opacity = String(THREE.MathUtils.smoothstep(cur, .6, .68))
+  plate.style.opacity = String(THREE.MathUtils.smoothstep(cur, .6, .68)); plbg.style.opacity = plate.style.opacity
   const fi = Math.min(NP - 1, Math.floor(pp * NP))
-  if (fi !== lastF && frames[fi].complete) { plate.src = frames[fi].src; lastF = fi }
+  if (fi !== lastF && frames[fi].complete) { plate.src = plbg.src = frames[fi].src; lastF = fi }
   composer.render(); requestAnimationFrame(frame)
 }
 frame()

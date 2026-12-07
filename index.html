@@ -4,6 +4,8 @@
 <style>
 html,body{margin:0;background:#050818;color:#f4ecd8;font-family:Georgia,'Times New Roman',serif}
 #plate{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;z-index:1}
+@media (min-aspect-ratio:1/1){#plate{object-fit:contain}#plbg{display:block!important}}
+#plbg{display:none;position:fixed;inset:-4%;width:108%;height:108%;object-fit:cover;filter:blur(36px) brightness(.55);opacity:0;pointer-events:none;z-index:1}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #scroll{position:relative;height:900vh}
 .sec{position:fixed;left:0;right:0;bottom:12vh;text-align:center;padding:0 24px;opacity:0;transition:opacity .5s;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
@@ -16,7 +18,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #bar i{position:absolute;left:-3px;width:8px;height:8px;border-radius:50%;background:#ffd98a;top:0}
 #note{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:10px;opacity:.5}
 </style></head><body>
-<img id="plate" alt="" decoding="async"><div id="hud">Nakshatra Siddhashram</div><div id="bar"><i id="dot"></i></div>
+<img id="plbg" alt=""><img id="plate" alt="" decoding="async"><div id="hud">Nakshatra Siddhashram</div><div id="bar"><i id="dot"></i></div>
 <div class="sec" id="s0"><h1>Nakshatra Siddhashram</h1><p>Scroll to descend</p></div>
 <div class="sec" id="s1"><h1>Light above the clouds</h1><p>Above the clouds, a journey down to the shore</p></div>
 <div class="sec" id="s2"><h1>Towards the shore</h1><p>Beach Road, Visalakshi Nagar, Visakhapatnam (per Google listing, to be confirmed by the ashram)</p></div>
