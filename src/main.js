@@ -105,7 +105,7 @@ addEventListener('scroll', onScroll); onScroll()
 function resize() { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix() }
 addEventListener('resize', resize); resize()
 const q = new URLSearchParams(location.search); if (q.has('p')) { target = cur = +q.get('p') }
-const plate = document.getElementById('plate'), NP = 48, pbase = import.meta.env.BASE_URL + 'plates/shrine/f'
+const plate = document.getElementById('plate'), NP = 92, pbase = import.meta.env.BASE_URL + 'plates/shrine/f'
 const frames = Array.from({ length: NP }, (_, i) => { const im = new Image(); im.src = pbase + String(i + 1).padStart(3, '0') + '.webp'; return im })
 let lastF = -1
 const clock = new THREE.Clock()
@@ -117,12 +117,12 @@ function frame() {
   scene.fog.color.set('#e4b58a').lerp(new THREE.Color('#f1d3b0'), skyU.m.value); scene.fog.near = 200 + cur * 300
   sun.intensity = .6 + cur * 1.8; amb.intensity = .9 + cur * 1.3
   seaMat.uniforms.t.value += dt
-  const idx = cur < .2 ? 0 : cur < .5 ? 1 : cur < .8 ? 2 : 3
+  const idx = cur < .2 ? 0 : cur < .5 ? 1 : cur < .7 ? 2 : 3
   secs.forEach((s, i) => s.classList.toggle('on', i === idx)); dot.style.top = `calc(${cur * 100}% - 4px)`
    
   const ground = cur > .22; sand.visible = sea.visible = temple.visible = ground
-  const pp = THREE.MathUtils.clamp((cur - .72) / .28, 0, 1)
-  plate.style.opacity = String(THREE.MathUtils.smoothstep(cur, .72, .8))
+  const pp = THREE.MathUtils.clamp((cur - .6) / .4, 0, 1)
+  plate.style.opacity = String(THREE.MathUtils.smoothstep(cur, .6, .68))
   const fi = Math.min(NP - 1, Math.floor(pp * NP))
   if (fi !== lastF && frames[fi].complete) { plate.src = frames[fi].src; lastF = fi }
   composer.render(); requestAnimationFrame(frame)
